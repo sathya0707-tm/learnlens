@@ -14,20 +14,27 @@ from google.genai import types
 # --------------------------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent
-load_dotenv(BASE_DIR / ".env", override=True)
+
+# Local .env values are loaded only when the variable
+# is not already available in the environment.
+# Render environment variables therefore take priority.
+load_dotenv(BASE_DIR / ".env", override=False)
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
 GEMINI_MODEL = os.getenv(
     "GEMINI_MODEL",
     "gemini-3.5-flash-lite"
 )
 
-if not GEMINI_API_KEY:
+if not GEMINI_API_KEY or not GEMINI_API_KEY.strip():
     raise ValueError(
-        "GEMINI_API_KEY is missing. Check your .env file."
+        "GEMINI_API_KEY is missing. "
+        "Check your Render Environment settings or local .env file."
     )
 
-client = genai.Client(api_key=GEMINI_API_KEY)
+# Initialize Gemini client
+client = genai.Client(api_key=GEMINI_API_KEY.strip())
 
 
 # --------------------------------------------------
@@ -302,7 +309,9 @@ Do not include Markdown or additional text.
             validated_questions.append({
                 "topic": question_topic,
                 "question": question_text,
-                "options": [option.strip() for option in options],
+                "options": [
+                    option.strip() for option in options
+                ],
                 "correct_answer": correct_answer,
                 "explanation": explanation
             })

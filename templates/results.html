@@ -1,0 +1,395 @@
+
+{% extends "base.html" %}
+
+{% block title %}Quiz Results | LearnLens{% endblock %}
+
+{% block head %}
+<style>
+    .results-page {
+        max-width: 900px;
+        margin: 0 auto;
+        display: grid;
+        gap: 24px;
+    }
+
+    .results-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 32px;
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+        text-align: center;
+    }
+
+    .results-icon {
+        width: 66px;
+        height: 66px;
+        margin: 0 auto 15px;
+        display: grid;
+        place-items: center;
+        border-radius: 20px;
+        background: var(--surface);
+        color: var(--primary);
+    }
+
+    .results-icon svg {
+        width: 34px;
+        height: 34px;
+    }
+
+    .results-hero .eyebrow {
+        color: var(--primary);
+        font-size: .78rem;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+    }
+
+    .results-hero h1 {
+        font-size: clamp(1.8rem, 4vw, 2.4rem);
+        margin: 9px 0;
+        letter-spacing: -1px;
+    }
+
+    .results-hero > p {
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    .score-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    .score-card {
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--surface);
+    }
+
+    .score-card-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        color: var(--text-muted);
+        font-size: .85rem;
+        font-weight: 650;
+    }
+
+    .score-card-value {
+        font-size: clamp(1.8rem, 5vw, 2.5rem);
+        font-weight: 850;
+        letter-spacing: -1px;
+        margin-top: 8px;
+        color: var(--primary);
+        overflow-wrap: anywhere;
+    }
+
+    .review-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .review-heading h2 {
+        margin: 0;
+        font-size: 1.35rem;
+    }
+
+    .review-heading p {
+        color: var(--text-muted);
+        font-size: .88rem;
+        margin: 5px 0 0;
+    }
+
+    .answer-review {
+        padding: 23px;
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .answer-review.correct {
+        border-left: 4px solid #16845b;
+    }
+
+    .answer-review.incorrect {
+        border-left: 4px solid #d18a36;
+    }
+
+    .review-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+    }
+
+    .review-number {
+        color: var(--text-muted);
+        font-size: .78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .8px;
+    }
+
+    .review-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: .78rem;
+        font-weight: 750;
+    }
+
+    .review-status.correct {
+        color: #16845b;
+        background: rgba(22, 132, 91, .10);
+    }
+
+    .review-status.incorrect {
+        color: #a56a1e;
+        background: rgba(209, 138, 54, .12);
+    }
+
+    .answer-review h3 {
+        font-size: 1rem;
+        line-height: 1.65;
+        margin: 0 0 17px;
+    }
+
+    .answer-detail {
+        display: grid;
+        gap: 10px;
+    }
+
+    .answer-line {
+        padding: 12px 14px;
+        border-radius: 11px;
+        background: var(--surface-subtle);
+        font-size: .9rem;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+    }
+
+    .answer-line strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: .78rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .review-message {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 15px 0 0;
+        font-size: .88rem;
+        line-height: 1.55;
+    }
+
+    .review-message.correct {
+        color: #16845b;
+    }
+
+    .review-message.incorrect {
+        color: #b7791f;
+    }
+
+    .results-actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 0 25px;
+    }
+
+    .results-actions a {
+        text-decoration: none;
+    }
+
+    @media (max-width: 600px) {
+        .results-hero {
+            padding: 23px 16px;
+        }
+
+        .score-grid {
+            gap: 10px;
+        }
+
+        .score-card {
+            padding: 15px 8px;
+        }
+
+        .answer-review {
+            padding: 18px;
+        }
+
+        .results-actions {
+            flex-direction: column;
+        }
+
+        .results-actions a {
+            width: 100%;
+        }
+
+        .results-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="results-page">
+
+    <!-- SCORE SUMMARY -->
+    <section class="results-hero">
+
+        <div class="results-icon">
+            <i data-lucide="trophy"></i>
+        </div>
+
+        <div class="eyebrow">Practice session completed</div>
+
+        <h1>Quiz completed!</h1>
+
+        <p>
+            Here's a breakdown of your performance.
+            Review your answers to keep improving.
+        </p>
+
+        <div class="score-grid">
+
+            <div class="score-card">
+                <div class="score-card-label">
+                    <i data-lucide="target"></i>
+                    Your score
+                </div>
+
+                <div class="score-card-value">
+                    {{ score }} / {{ total }}
+                </div>
+            </div>
+
+            <div class="score-card">
+                <div class="score-card-label">
+                    <i data-lucide="percent"></i>
+                    Accuracy
+                </div>
+
+                <div class="score-card-value">
+                    {{ percentage }}%
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ANSWER REVIEW HEADING -->
+    <section class="review-heading">
+        <div>
+            <h2>Answer review</h2>
+            <p>Go through each question and check your answers.</p>
+        </div>
+    </section>
+
+    <!-- ANSWER REVIEW CARDS -->
+    {% for result in results %}
+
+        <article class="answer-review {% if result.is_correct %}correct{% else %}incorrect{% endif %}">
+
+            <div class="review-top">
+                <span class="review-number">
+                    Question {{ loop.index }}
+                </span>
+
+                {% if result.is_correct %}
+                    <span class="review-status correct">
+                        <i data-lucide="check-circle"></i>
+                        Correct
+                    </span>
+                {% else %}
+                    <span class="review-status incorrect">
+                        <i data-lucide="alert-circle"></i>
+                        Incorrect
+                    </span>
+                {% endif %}
+            </div>
+
+            <h3>{{ result.question }}</h3>
+
+            <div class="answer-detail">
+
+                <div class="answer-line">
+                    <strong>Your answer</strong>
+                    {{ result.selected }}
+                </div>
+
+                <div class="answer-line">
+                    <strong>Correct answer</strong>
+                    {{ result.correct_answer }}
+                </div>
+
+            </div>
+
+            {% if result.is_correct %}
+                <p class="review-message correct">
+                    <i data-lucide="check-circle"></i>
+                    Well done! You selected the correct answer.
+                </p>
+            {% else %}
+                <p class="review-message incorrect">
+                    <i data-lucide="book-open"></i>
+                    Keep practising this topic. Reviewing the correct answer
+                    can help strengthen your understanding.
+                </p>
+            {% endif %}
+
+        </article>
+
+    {% else %}
+
+        <div class="answer-review">
+            No answer review is available for this quiz.
+        </div>
+
+    {% endfor %}
+
+    <!-- ACTION BUTTONS -->
+    <div class="results-actions">
+
+        <a href="{{ url_for('topics') }}" class="btn btn-primary">
+            <i data-lucide="refresh-cw"></i>
+            Try Another Quiz
+        </a>
+
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+            <i data-lucide="layout-dashboard"></i>
+            Go to Dashboard
+        </a>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+</script>
+{% endblock %}

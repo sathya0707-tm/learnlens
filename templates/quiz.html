@@ -1,0 +1,617 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ topic.topic_name }} Quiz | LearnLens{% endblock %}
+
+{% block head %}
+<style>
+    .quiz-page {
+        max-width: 900px;
+        margin: 0 auto;
+        display: grid;
+        gap: 22px;
+    }
+
+    .quiz-hero {
+        padding: 26px;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+    }
+
+    .quiz-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--primary);
+        text-decoration: none;
+        font-size: .9rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .quiz-back:hover {
+        text-decoration: underline;
+    }
+
+    .quiz-eyebrow {
+        color: var(--primary);
+        font-size: .78rem;
+        font-weight: 750;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+    }
+
+    .quiz-hero h1 {
+        font-size: clamp(1.6rem, 4vw, 2.2rem);
+        margin: 8px 0;
+        letter-spacing: -.7px;
+    }
+
+    .quiz-hero p {
+        color: var(--text-muted);
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .quiz-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .quiz-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: .82rem;
+        font-weight: 650;
+    }
+
+    .quiz-progress-card {
+        padding: 19px 22px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--surface);
+    }
+
+    .quiz-progress-heading {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+        font-size: .88rem;
+        font-weight: 700;
+    }
+
+    .quiz-progress-heading span:last-child {
+        color: var(--primary);
+    }
+
+    .quiz-progress-track {
+        width: 100%;
+        height: 9px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--surface-subtle);
+    }
+
+    .quiz-progress-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--primary);
+        transition: width .2s ease;
+    }
+
+    .quiz-question {
+        padding: 24px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+        scroll-margin-top: 100px;
+    }
+
+    .question-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 17px;
+    }
+
+    .question-number {
+        color: var(--primary);
+        font-size: .78rem;
+        font-weight: 800;
+        letter-spacing: .8px;
+        text-transform: uppercase;
+    }
+
+    .question-status {
+        color: var(--text-muted);
+        font-size: .78rem;
+        font-weight: 650;
+    }
+
+    .quiz-question h2 {
+        font-size: 1.08rem;
+        line-height: 1.65;
+        margin: 0 0 20px;
+        font-weight: 650;
+    }
+
+    .answer-options {
+        display: grid;
+        gap: 10px;
+    }
+
+    .answer-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface-subtle);
+        cursor: pointer;
+        transition: border-color .18s ease, background .18s ease;
+    }
+
+    .answer-option:hover {
+        border-color: var(--primary);
+    }
+
+    .answer-option:has(input:checked) {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+    }
+
+    .answer-option input {
+        margin-top: 3px;
+        accent-color: var(--primary);
+        flex: 0 0 auto;
+    }
+
+    .option-letter {
+        display: inline-grid;
+        place-items: center;
+        width: 27px;
+        height: 27px;
+        flex: 0 0 27px;
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--primary);
+        font-size: .78rem;
+        font-weight: 800;
+    }
+
+    .option-text {
+        line-height: 1.55;
+        font-size: .92rem;
+        overflow-wrap: anywhere;
+    }
+
+    .quiz-navigation {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 18px 0 5px;
+    }
+
+    .quiz-nav-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 17px;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        background: var(--surface);
+        color: var(--text);
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .quiz-nav-button:hover:not(:disabled) {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    .quiz-nav-button:disabled {
+        opacity: .4;
+        cursor: not-allowed;
+    }
+
+    .quiz-submit-area {
+        display: flex;
+        justify-content: flex-end;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+    }
+
+    .quiz-submit-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 13px 22px;
+        border: 0;
+        border-radius: 11px;
+        background: var(--primary);
+        color: white;
+        font-size: .95rem;
+        font-weight: 750;
+        cursor: pointer;
+    }
+
+    .quiz-submit-button:hover {
+        filter: brightness(.94);
+    }
+
+    .quiz-submit-button:disabled {
+        opacity: .65;
+        cursor: wait;
+    }
+
+    .quiz-empty {
+        padding: 35px 20px;
+        border: 1px dashed var(--border);
+        border-radius: 16px;
+        text-align: center;
+        color: var(--text-muted);
+    }
+
+    .quiz-empty h2 {
+        color: var(--text);
+        margin: 12px 0 6px;
+    }
+
+    .quiz-empty p {
+        margin: 0 0 16px;
+    }
+
+    @media (max-width: 600px) {
+        .quiz-hero,
+        .quiz-question {
+            padding: 19px;
+        }
+
+        .quiz-navigation {
+            align-items: stretch;
+        }
+
+        .quiz-nav-button {
+            flex: 1;
+        }
+
+        .quiz-submit-area {
+            justify-content: stretch;
+        }
+
+        .quiz-submit-button {
+            width: 100%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .quiz-progress-fill,
+        .answer-option {
+            transition: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quiz-page">
+
+    <section class="quiz-hero">
+        <a href="{{ url_for('topics') }}" class="quiz-back">
+            <i data-lucide="arrow-left"></i>
+            Back to Topics
+        </a>
+
+        <div class="quiz-eyebrow">Practice session</div>
+
+        <h1>{{ topic.topic_name }} Quiz</h1>
+
+        <p>
+            Take your time, read each question carefully,
+            and select the answer you think is correct.
+        </p>
+
+        <div class="quiz-meta">
+            <span>
+                <i data-lucide="book-open"></i>
+                {{ topic.topic_name }}
+            </span>
+
+            <span>
+                <i data-lucide="signal"></i>
+                {{ difficulty|default('Easy') }} difficulty
+            </span>
+
+            <span>
+                <i data-lucide="list-checks"></i>
+                {{ questions|length }} questions
+            </span>
+        </div>
+    </section>
+
+    {% if questions %}
+
+        <section class="quiz-progress-card">
+            <div class="quiz-progress-heading">
+                <span>Your progress</span>
+                <span id="progress-text">0 / {{ questions|length }} answered</span>
+            </div>
+
+            <div
+                class="quiz-progress-track"
+                role="progressbar"
+                aria-label="Quiz completion"
+                aria-valuemin="0"
+                aria-valuemax="{{ questions|length }}"
+                aria-valuenow="0"
+                id="progress-track"
+            >
+                <div class="quiz-progress-fill" id="progress-fill"></div>
+            </div>
+        </section>
+
+        <form
+            action="{{ url_for('submit_quiz') }}"
+            method="POST"
+            id="quiz-form"
+        >
+
+            {% for question in questions %}
+                <section class="quiz-question" id="question-{{ loop.index }}">
+
+                    <div class="question-heading">
+                        <span class="question-number">
+                            Question {{ loop.index }}
+                        </span>
+
+                        <span class="question-status" id="status-{{ loop.index }}">
+                            Not answered
+                        </span>
+                    </div>
+
+                    <h2>{{ question.question_text }}</h2>
+
+                    <div class="answer-options">
+
+                        <label class="answer-option">
+                            <input
+                                type="radio"
+                                name="{{ question.question_id }}"
+                                value="A"
+                                required
+                            >
+                            <span class="option-letter">A</span>
+                            <span class="option-text">{{ question.option_a }}</span>
+                        </label>
+
+                        <label class="answer-option">
+                            <input
+                                type="radio"
+                                name="{{ question.question_id }}"
+                                value="B"
+                            >
+                            <span class="option-letter">B</span>
+                            <span class="option-text">{{ question.option_b }}</span>
+                        </label>
+
+                        <label class="answer-option">
+                            <input
+                                type="radio"
+                                name="{{ question.question_id }}"
+                                value="C"
+                            >
+                            <span class="option-letter">C</span>
+                            <span class="option-text">{{ question.option_c }}</span>
+                        </label>
+
+                        <label class="answer-option">
+                            <input
+                                type="radio"
+                                name="{{ question.question_id }}"
+                                value="D"
+                            >
+                            <span class="option-letter">D</span>
+                            <span class="option-text">{{ question.option_d }}</span>
+                        </label>
+
+                    </div>
+                </section>
+            {% endfor %}
+
+            <div class="quiz-navigation">
+                <button
+                    type="button"
+                    class="quiz-nav-button"
+                    id="previous-button"
+                    disabled
+                >
+                    <i data-lucide="chevron-left"></i>
+                    Previous
+                </button>
+
+                <button
+                    type="button"
+                    class="quiz-nav-button"
+                    id="next-button"
+                >
+                    Next
+                    <i data-lucide="chevron-right"></i>
+                </button>
+            </div>
+
+            <div class="quiz-submit-area">
+                <button
+                    type="submit"
+                    class="quiz-submit-button"
+                    id="submit-button"
+                >
+                    <i data-lucide="send"></i>
+                    Submit Quiz
+                </button>
+            </div>
+
+        </form>
+
+    {% else %}
+
+        <section class="quiz-empty">
+            <i data-lucide="book-x" style="width:36px;height:36px;"></i>
+            <h2>No questions available</h2>
+            <p>There are currently no questions for this topic and difficulty.</p>
+
+            <a href="{{ url_for('topics') }}" class="btn btn-primary">
+                Choose another topic
+            </a>
+        </section>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+
+    const quizForm = document.getElementById("quiz-form");
+
+    if (quizForm) {
+        const questionCards = Array.from(
+            document.querySelectorAll(".quiz-question")
+        );
+
+        const progressText = document.getElementById("progress-text");
+        const progressFill = document.getElementById("progress-fill");
+        const progressTrack = document.getElementById("progress-track");
+
+        const previousButton = document.getElementById("previous-button");
+        const nextButton = document.getElementById("next-button");
+        const submitButton = document.getElementById("submit-button");
+
+        let currentQuestion = 0;
+
+        function getAnsweredCount() {
+            return questionCards.filter(card => {
+                return card.querySelector('input[type="radio"]:checked');
+            }).length;
+        }
+
+        function updateProgress() {
+            const total = questionCards.length;
+            const answered = getAnsweredCount();
+
+            progressText.textContent = `${answered} / ${total} answered`;
+
+            const percentage = total
+                ? (answered / total) * 100
+                : 0;
+
+            progressFill.style.width = `${percentage}%`;
+            progressTrack.setAttribute("aria-valuenow", answered);
+
+            questionCards.forEach((card, index) => {
+                const status = document.getElementById(
+                    `status-${index + 1}`
+                );
+
+                const selected = card.querySelector(
+                    'input[type="radio"]:checked'
+                );
+
+                if (status) {
+                    status.textContent = selected
+                        ? "Answered"
+                        : "Not answered";
+                }
+            });
+        }
+
+        function showQuestion(index) {
+            if (index < 0 || index >= questionCards.length) {
+                return;
+            }
+
+            currentQuestion = index;
+
+            questionCards.forEach((card, cardIndex) => {
+                card.hidden = cardIndex !== currentQuestion;
+            });
+
+            previousButton.disabled = currentQuestion === 0;
+            nextButton.disabled =
+                currentQuestion === questionCards.length - 1;
+
+            updateProgress();
+        }
+
+        quizForm.addEventListener("change", updateProgress);
+
+        previousButton.addEventListener("click", () => {
+            showQuestion(currentQuestion - 1);
+        });
+
+        nextButton.addEventListener("click", () => {
+            showQuestion(currentQuestion + 1);
+        });
+
+        quizForm.addEventListener("submit", event => {
+            const unansweredIndex = questionCards.findIndex(card => {
+                return !card.querySelector(
+                    'input[type="radio"]:checked'
+                );
+            });
+
+            if (unansweredIndex !== -1) {
+                event.preventDefault();
+
+                showQuestion(unansweredIndex);
+
+                const firstOption = questionCards[
+                    unansweredIndex
+                ].querySelector('input[type="radio"]');
+
+                if (firstOption) {
+                    firstOption.focus();
+                }
+
+                alert(
+                    `Please answer Question ${unansweredIndex + 1} before submitting.`
+                );
+
+                return;
+            }
+
+            if (!confirm("Are you sure you want to submit your quiz?")) {
+                event.preventDefault();
+                return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.textContent = "Submitting...";
+        });
+
+        showQuestion(0);
+    }
+</script>
+{% endblock %}

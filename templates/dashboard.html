@@ -1,0 +1,1348 @@
+{% extends "base.html" %}
+
+{% block title %}LearnLens - Dashboard{% endblock %}
+
+{% block head %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+/* =========================================
+   DASHBOARD LAYOUT
+========================================= */
+
+.dashboard-container {
+    width: 100%;
+}
+
+.dashboard-heading {
+    margin-bottom: 28px;
+}
+
+.dashboard-heading h1 {
+    margin-bottom: 8px;
+}
+
+.dashboard-heading p {
+    color: var(--text-secondary);
+}
+
+
+/* =========================================
+   DASHBOARD CARDS
+========================================= */
+
+.dashboard-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+
+    padding: 26px;
+    margin-bottom: 24px;
+
+    box-shadow: var(--shadow-sm);
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+
+    animation: dashboardEnter 0.65s ease both;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.dashboard-card h2 {
+    margin-bottom: 10px;
+}
+
+.dashboard-card > p {
+    margin-bottom: 18px;
+}
+
+
+/* =========================================
+   PAGE ANIMATION
+========================================= */
+
+@keyframes dashboardEnter {
+
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+/* =========================================
+   PERFORMANCE GRID
+========================================= */
+
+.performance-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(160px, 1fr));
+
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.performance-box {
+    background: var(--surface-secondary);
+
+    padding: 22px 16px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+
+    text-align: center;
+
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.performance-box:hover {
+    transform: translateY(-5px);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-md);
+}
+
+.performance-box h4 {
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.performance-box h2 {
+    margin-top: 12px;
+
+    color: var(--primary);
+
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 800;
+}
+
+
+/* =========================================
+   SMART QUIZ CARD
+========================================= */
+
+.smart-performance {
+    background: var(--primary-soft);
+    border-color: var(--primary-light);
+}
+
+.smart-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-top: 15px;
+    padding: 12px 20px;
+
+    background: var(--primary-dark);
+    color: white;
+
+    border-radius: 9px;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    transition:
+        transform 0.25s ease,
+        background 0.25s ease;
+}
+
+.smart-link:hover {
+    background: var(--primary);
+    transform: translateY(-3px);
+}
+
+
+/* =========================================
+   CHART
+========================================= */
+
+.chart-container {
+    position: relative;
+
+    height: 320px;
+    width: 100%;
+
+    margin-top: 20px;
+}
+
+.empty-message {
+    padding: 25px;
+
+    text-align: center;
+
+    color: var(--text-muted);
+    background: var(--surface-secondary);
+
+    border-radius: var(--radius-md);
+}
+
+
+/* =========================================
+   TOPIC PERFORMANCE
+========================================= */
+
+.topic-performance {
+    margin: 22px 0;
+}
+
+.topic-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.topic-heading strong {
+    color: var(--text);
+}
+
+.topic-heading span {
+    color: var(--primary);
+    font-weight: 750;
+}
+
+.topic-performance small {
+    display: block;
+    margin-top: 8px;
+
+    color: var(--text-secondary);
+}
+
+.progress-track {
+    width: 100%;
+    height: 10px;
+
+    overflow: hidden;
+
+    background: var(--surface-secondary);
+    border-radius: 20px;
+}
+
+.progress-fill {
+    height: 100%;
+
+    width: 0;
+
+    border-radius: inherit;
+
+    background: linear-gradient(
+        90deg,
+        #0f9488,
+        #2dd4bf
+    );
+
+    transition: width 1.2s ease;
+}
+
+.strength {
+    margin-top: 24px;
+    color: var(--success);
+}
+
+.weakness {
+    margin-top: 10px;
+    color: var(--warning);
+}
+
+
+/* =========================================
+   ACTIVITY TABLE
+========================================= */
+
+.activity-table {
+    width: 100%;
+
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.activity-table th,
+.activity-table td {
+    padding: 13px;
+
+    border-bottom: 1px solid var(--border);
+
+    text-align: left;
+}
+
+.activity-table th {
+    background: var(--surface-secondary);
+    color: var(--text-secondary);
+}
+
+.activity-table td {
+    color: var(--text);
+}
+
+.activity-table tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* =========================================
+   RECOMMENDATIONS
+========================================= */
+
+.recommendation-box {
+    padding: 20px;
+    margin-top: 16px;
+
+    background: var(--surface-secondary);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.recommendation-box:hover {
+    transform: translateY(-3px);
+    border-color: var(--primary);
+}
+
+.recommendation-box h3 {
+    margin-bottom: 10px;
+}
+
+.recommendation-box p {
+    margin-bottom: 8px;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 600px) {
+
+    .dashboard-card {
+        padding: 19px;
+    }
+
+    .performance-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .activity-table {
+        font-size: 12px;
+    }
+
+    .activity-table th,
+    .activity-table td {
+        padding: 8px 5px;
+    }
+
+    .chart-container {
+        height: 260px;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    .performance-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dashboard-card,
+    .performance-box,
+    .recommendation-box,
+    .progress-fill {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- =====================================
+         WELCOME SECTION
+    ====================================== -->
+
+    <section class="dashboard-heading">
+
+        <h1>Welcome, {{ name }}!</h1>
+
+        <p>
+            Welcome to your personalized learning space.
+            Keep learning and track your progress.
+        </p>
+
+    </section>
+
+
+    <!-- =====================================
+         START LEARNING
+    ====================================== -->
+
+    <section class="dashboard-card">
+
+        <h2>Start Learning</h2>
+
+        <p>
+            Take quizzes and discover your learning gaps.
+        </p>
+
+        <div class="flex gap-3" style="flex-wrap: wrap;">
+
+            <a href="{{ url_for('topics') }}"
+               class="btn btn-primary">
+
+                <i data-lucide="book-open"></i>
+                Start Quiz
+
+            </a>
+
+            <a href="{{ url_for('ai_quiz_page') }}"
+               class="smart-link">
+
+                <i data-lucide="sparkles"></i>
+                Try Smart Quiz
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         OVERALL PERFORMANCE
+    ====================================== -->
+
+    <section class="dashboard-card">
+
+        <h2>My Overall Performance</h2>
+
+        <p>
+            Combined results from your regular quizzes
+            and smart quizzes.
+        </p>
+
+        <div class="performance-grid">
+
+            <div class="performance-box">
+
+                <h4>Overall Accuracy</h4>
+
+                <h2
+                    data-count="{{ average_score }}"
+                    data-suffix="%">
+
+                    {{ average_score }}%
+
+                </h2>
+
+            </div>
+
+
+            <div class="performance-box">
+
+                <h4>Total Questions Answered</h4>
+
+                <h2 data-count="{{ questions_answered }}">
+
+                    {{ questions_answered }}
+
+                </h2>
+
+            </div>
+
+
+            <div class="performance-box">
+
+                <h4>Total Correct Answers</h4>
+
+                <h2 data-count="{{ correct_answers }}">
+
+                    {{ correct_answers }}
+
+                </h2>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         SMART QUIZ PERFORMANCE
+    ====================================== -->
+
+    <section class="dashboard-card smart-performance">
+
+        <h2>Smart Quiz Performance</h2>
+
+        <p>
+            Your progress in personalized quizzes.
+        </p>
+
+        <div class="performance-grid">
+
+            <div class="performance-box">
+
+                <h4>Questions Attempted</h4>
+
+                <h2 data-count="{{ ai_questions_answered }}">
+
+                    {{ ai_questions_answered }}
+
+                </h2>
+
+            </div>
+
+
+            <div class="performance-box">
+
+                <h4>Correct Answers</h4>
+
+                <h2 data-count="{{ ai_correct_answers }}">
+
+                    {{ ai_correct_answers }}
+
+                </h2>
+
+            </div>
+
+
+            <div class="performance-box">
+
+                <h4>Quiz Accuracy</h4>
+
+                <h2
+                    data-count="{{ ai_accuracy }}"
+                    data-suffix="%">
+
+                    {{ ai_accuracy }}%
+
+                </h2>
+
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('ai_quiz_page') }}"
+           class="smart-link">
+
+            <i data-lucide="sparkles"></i>
+            Create Another Smart Quiz
+
+        </a>
+
+    </section>
+
+
+    <!-- =====================================
+         REGULAR QUIZ PERFORMANCE
+    ====================================== -->
+
+    <section class="dashboard-card">
+
+        <h2>Regular Quiz Performance</h2>
+
+        <div class="performance-grid">
+
+            <div class="performance-box">
+
+                <h4>Questions Answered</h4>
+
+                <h2 data-count="{{ original_questions_answered }}">
+
+                    {{ original_questions_answered }}
+
+                </h2>
+
+            </div>
+
+
+            <div class="performance-box">
+
+                <h4>Correct Answers</h4>
+
+                <h2 data-count="{{ original_correct_answers }}">
+
+                    {{ original_correct_answers }}
+
+                </h2>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         PERFORMANCE GRAPH
+    ====================================== -->
+
+    <section class="dashboard-card">
+
+        <h2>Performance Over Time</h2>
+
+        <p>
+            Your daily accuracy across both quiz systems.
+            Hover over the graph to view details.
+        </p>
+
+        {% if chart_labels %}
+
+            <div class="chart-container">
+
+                <canvas id="performanceChart"></canvas>
+
+            </div>
+
+        {% else %}
+
+            <p class="empty-message">
+
+                Complete a quiz to see your performance graph.
+
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =====================================
+         TOPIC PERFORMANCE
+    ====================================== -->
+
+    <section class="dashboard-card">
+
+        <h2>Topic Performance</h2>
+
+        <p>
+            Performance from your regular topic-based quizzes.
+        </p>
+
+        {% for topic in topic_performance %}
+
+            <div class="topic-performance">
+
+                <div class="topic-heading">
+
+                    <strong>{{ topic.topic_name }}</strong>
+
+                    {% if topic.accuracy is not none %}
+
+                        <span>{{ topic.accuracy }}%</span>
+
+                    {% else %}
+
+                        <span>Not attempted</span>
+
+                    {% endif %}
+
+                </div>
+
+
+                {% if topic.accuracy is not none %}
+
+                    <div class="progress-track">
+
+                        <div
+                            class="progress-fill"
+                            data-progress="{{ topic.accuracy }}"
+                            style="width: 0;">
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <small>
+
+                    {{ topic.correct_answers }} correct out of
+                    {{ topic.questions_answered }} questions
+
+                </small>
+
+            </div>
+
+        {% endfor %}
+
+
+        {% if strongest_topic %}
+
+            <p class="strength">
+
+                <strong>Strongest Topic:</strong>
+                {{ strongest_topic.topic_name }}
+
+            </p>
+
+            <p class="weakness">
+
+                <strong>Needs Improvement:</strong>
+                {{ weakest_topic.topic_name }}
+
+            </p>
+
+        {% else %}
+
+            <p>
+                Complete your first regular topic quiz
+                to see your topic performance.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =====================================
+         RECENT QUIZ ACTIVITY
+    ====================================== -->
+
+    <section class="dashboard-card">
+
+        <h2>Recent Quiz Activity</h2>
+
+        {% if recent_ai_activity %}
+
+            <div class="table-container">
+
+                <table class="activity-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Subject</th>
+                            <th>Date</th>
+                            <th>Correct</th>
+                            <th>Accuracy</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for activity in recent_ai_activity %}
+
+                            <tr>
+
+                                <td>{{ activity.subject }}</td>
+
+                                <td>
+                                    {{ activity.quiz_date.strftime("%d %b %Y") }}
+                                </td>
+
+                                <td>
+                                    {{ activity.correct_answers }}/{{ activity.questions_answered }}
+                                </td>
+
+                                <td>
+                                    {{ activity.accuracy }}%
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p>
+                Your quiz activity will appear here
+                after you complete your first smart quiz.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =====================================
+         RECOMMENDED PRACTICE
+    ====================================== -->
+
+    <section class="dashboard-card">
+
+        <h2>Recommended Practice</h2>
+
+        <p>
+            Topics selected based on your regular quiz performance.
+        </p>
+
+        {% if recommended_topics %}
+
+            {% for topic in recommended_topics %}
+
+                <div class="recommendation-box">
+
+                    <h3>{{ topic.topic_name }}</h3>
+
+                    <p>
+                        Your current accuracy:
+                        {{ topic.accuracy }}%
+                    </p>
+
+                    <p>
+                        Practice this topic to strengthen
+                        your understanding.
+                    </p>
+
+                    <a href="{{ url_for(
+                        'start_quiz',
+                        topic_id=topic.topic_id
+                    ) }}"
+                       class="btn btn-primary">
+
+                        <i data-lucide="target"></i>
+                        Practice Now
+
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        {% elif original_questions_answered == 0 %}
+
+            <p>
+                Complete a regular topic quiz to receive
+                personalized topic recommendations.
+            </p>
+
+            <a href="{{ url_for('topics') }}"
+               class="btn btn-primary">
+
+                Start Learning
+
+            </a>
+
+        {% else %}
+
+            <p>
+                Great work! Keep practising to maintain
+                your progress.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =====================================
+         LEARNING RESOURCES
+    ====================================== -->
+
+    <section class="dashboard-card">
+
+        <h2>Recommended Learning Materials</h2>
+
+        <p>
+            Explore books, videos and study notes.
+        </p>
+
+        <a href="{{ url_for('resources') }}"
+           class="btn btn-primary">
+
+            <i data-lucide="library"></i>
+            Explore Resources
+
+        </a>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+/* =========================================
+   1. ANIMATED STATISTICS
+========================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const counters =
+        document.querySelectorAll("[data-count]");
+
+    const prefersReducedMotion =
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+
+    counters.forEach(function (counter) {
+
+        const target = Number(counter.dataset.count);
+
+        const suffix = counter.dataset.suffix || "";
+
+        if (!Number.isFinite(target)) {
+            return;
+        }
+
+        if (prefersReducedMotion) {
+
+            counter.textContent = target + suffix;
+            return;
+
+        }
+
+        const duration = 1400;
+
+        const startTime = performance.now();
+
+
+        function updateCounter(currentTime) {
+
+            const elapsed = currentTime - startTime;
+
+            const progress =
+                Math.min(elapsed / duration, 1);
+
+            const eased =
+                1 - Math.pow(1 - progress, 3);
+
+            const currentValue = target * eased;
+
+            const displayValue =
+                Number.isInteger(target)
+                    ? Math.round(currentValue)
+                    : currentValue.toFixed(1);
+
+            counter.textContent =
+                displayValue + suffix;
+
+
+            if (progress < 1) {
+
+                requestAnimationFrame(updateCounter);
+
+            } else {
+
+                counter.textContent =
+                    target + suffix;
+
+            }
+
+        }
+
+
+        counter.textContent = "0" + suffix;
+
+        requestAnimationFrame(updateCounter);
+
+    });
+
+
+});
+
+
+/* =========================================
+   2. TOPIC PROGRESS BAR ANIMATION
+========================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const progressBars =
+        document.querySelectorAll("[data-progress]");
+
+    const prefersReducedMotion =
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+
+    progressBars.forEach(function (bar, index) {
+
+        const value =
+            Number(bar.dataset.progress);
+
+        const safeValue =
+            Math.max(0, Math.min(100, value));
+
+        if (!Number.isFinite(safeValue)) {
+            return;
+        }
+
+        if (prefersReducedMotion) {
+
+            bar.style.width = safeValue + "%";
+            return;
+
+        }
+
+        setTimeout(function () {
+
+            bar.style.width =
+                safeValue + "%";
+
+        }, 250 + index * 120);
+
+    });
+
+});
+
+
+/* =========================================
+   3. CHART.JS PERFORMANCE GRAPH
+========================================= */
+
+{% if chart_labels %}
+
+const chartLabels =
+    {{ chart_labels | tojson }};
+
+const chartAccuracy =
+    {{ chart_accuracy | tojson }};
+
+const chartCanvas =
+    document.getElementById("performanceChart");
+
+let performanceChart = null;
+
+
+function getChartTheme() {
+
+    const isDark =
+        document.documentElement.getAttribute("data-theme") === "dark";
+
+    return {
+
+        textColor: isDark ? "#e5edf5" : "#374151",
+
+        gridColor: isDark
+            ? "rgba(255,255,255,0.12)"
+            : "rgba(0,0,0,0.08)",
+
+        tooltipBackground: isDark ? "#111c2d" : "#ffffff",
+
+        tooltipText: isDark ? "#e5edf5" : "#172b3a",
+
+        pointBorder: isDark ? "#111c2d" : "#ffffff"
+
+    };
+
+}
+
+
+function createPerformanceChart() {
+
+    if (!chartCanvas || typeof Chart === "undefined") {
+        return;
+    }
+
+    const theme = getChartTheme();
+
+    const prefersReducedMotion =
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+
+    performanceChart = new Chart(chartCanvas, {
+
+        type: "line",
+
+        data: {
+
+            labels: chartLabels,
+
+            datasets: [{
+
+                label: "Combined Accuracy (%)",
+
+                data: chartAccuracy,
+
+                borderColor: "#0f9488",
+
+                backgroundColor: "rgba(15, 148, 136, 0.13)",
+
+                borderWidth: 3,
+
+                tension: 0.4,
+
+                fill: true,
+
+                pointRadius: 5,
+
+                pointHoverRadius: 8,
+
+                pointBackgroundColor: "#0f9488",
+
+                pointBorderColor: theme.pointBorder,
+
+                pointBorderWidth: 2
+
+            }]
+
+        },
+
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            interaction: {
+
+                intersect: false,
+
+                mode: "index"
+
+            },
+
+            animation: {
+
+                duration: prefersReducedMotion ? 0 : 1100,
+
+                easing: "easeOutQuart"
+
+            },
+
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    min: 0,
+
+                    max: 100,
+
+                    ticks: {
+
+                        color: theme.textColor
+
+                    },
+
+                    grid: {
+
+                        color: theme.gridColor
+
+                    },
+
+                    title: {
+
+                        display: true,
+
+                        text: "Accuracy (%)",
+
+                        color: theme.textColor
+
+                    }
+
+                },
+
+
+                x: {
+
+                    ticks: {
+
+                        color: theme.textColor
+
+                    },
+
+                    grid: {
+
+                        color: theme.gridColor
+
+                    },
+
+                    title: {
+
+                        display: true,
+
+                        text: "Quiz Date",
+
+                        color: theme.textColor
+
+                    }
+
+                }
+
+            },
+
+
+            plugins: {
+
+                legend: {
+
+                    display: true,
+
+                    labels: {
+
+                        color: theme.textColor
+
+                    }
+
+                },
+
+
+                tooltip: {
+
+                    enabled: true,
+
+                    backgroundColor: theme.tooltipBackground,
+
+                    titleColor: theme.tooltipText,
+
+                    bodyColor: theme.tooltipText,
+
+                    borderColor: theme.gridColor,
+
+                    borderWidth: 1,
+
+                    padding: 12,
+
+                    displayColors: false,
+
+                    callbacks: {
+
+                        label: function (context) {
+
+                            return "Accuracy: "
+                                + context.parsed.y
+                                + "%";
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+}
+
+
+/* =========================================
+   4. UPDATE CHART WHEN THEME CHANGES
+========================================= */
+
+function updatePerformanceChartTheme() {
+
+    if (!performanceChart) {
+        return;
+    }
+
+    const theme = getChartTheme();
+
+    performanceChart.options.scales.x.ticks.color =
+        theme.textColor;
+
+    performanceChart.options.scales.y.ticks.color =
+        theme.textColor;
+
+    performanceChart.options.scales.x.title.color =
+        theme.textColor;
+
+    performanceChart.options.scales.y.title.color =
+        theme.textColor;
+
+    performanceChart.options.scales.x.grid.color =
+        theme.gridColor;
+
+    performanceChart.options.scales.y.grid.color =
+        theme.gridColor;
+
+    performanceChart.options.plugins.legend.labels.color =
+        theme.textColor;
+
+    performanceChart.options.plugins.tooltip.backgroundColor =
+        theme.tooltipBackground;
+
+    performanceChart.options.plugins.tooltip.titleColor =
+        theme.tooltipText;
+
+    performanceChart.options.plugins.tooltip.bodyColor =
+        theme.tooltipText;
+
+    performanceChart.data.datasets[0].pointBorderColor =
+        theme.pointBorder;
+
+    performanceChart.update();
+
+}
+
+
+/* =========================================
+   5. WATCH FOR SHARED THEME TOGGLE
+========================================= */
+
+const themeObserver = new MutationObserver(function () {
+
+    updatePerformanceChartTheme();
+
+});
+
+themeObserver.observe(document.documentElement, {
+
+    attributes: true,
+
+    attributeFilter: ["data-theme"]
+
+});
+
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    createPerformanceChart();
+
+});
+
+{% endif %}
+
+</script>
+
+{% endblock %}

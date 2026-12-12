@@ -1,0 +1,384 @@
+
+{% extends "base.html" %}
+
+{% block title %}Learning Resources | LearnLens{% endblock %}
+
+{% block head %}
+<style>
+    .resources-page {
+        display: grid;
+        gap: 24px;
+    }
+
+    .resources-hero {
+        padding: 30px;
+        border: 1px solid var(--border);
+        border-radius: 21px;
+        background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+    }
+
+    .resources-hero-icon {
+        width: 52px;
+        height: 52px;
+        display: grid;
+        place-items: center;
+        border-radius: 15px;
+        background: var(--surface);
+        color: var(--primary);
+        margin-bottom: 16px;
+    }
+
+    .resources-eyebrow {
+        color: var(--primary);
+        font-size: .78rem;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+    }
+
+    .resources-hero h1 {
+        font-size: clamp(1.8rem, 4vw, 2.35rem);
+        margin: 9px 0;
+        letter-spacing: -.8px;
+    }
+
+    .resources-hero p {
+        color: var(--text-muted);
+        max-width: 650px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .resources-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .resources-toolbar h2 {
+        font-size: 1.2rem;
+        margin: 0;
+    }
+
+    .resources-toolbar p {
+        color: var(--text-muted);
+        font-size: .86rem;
+        margin: 5px 0 0;
+    }
+
+    .resource-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px;
+    }
+
+    .resource-card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 23px;
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+        min-width: 0;
+        transition: transform .2s ease, border-color .2s ease;
+    }
+
+    .resource-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--primary);
+    }
+
+    .resource-card-top {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .resource-icon {
+        width: 43px;
+        height: 43px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: var(--primary-soft);
+        color: var(--primary);
+        flex: 0 0 43px;
+    }
+
+    .resource-type {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 10px;
+        border-radius: 999px;
+        background: var(--primary-soft);
+        color: var(--primary);
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .4px;
+    }
+
+    .resource-card h3 {
+        font-size: 1.08rem;
+        line-height: 1.5;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .resource-topic {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--text-muted);
+        font-size: .84rem;
+        margin: 0;
+    }
+
+    .resource-description {
+        color: var(--text-muted);
+        font-size: .88rem;
+        line-height: 1.65;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .resource-details {
+        display: grid;
+        gap: 9px;
+        width: 100%;
+        padding: 13px;
+        border-radius: 11px;
+        background: var(--surface-subtle);
+    }
+
+    .resource-detail {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        color: var(--text-muted);
+        font-size: .82rem;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .resource-detail strong {
+        color: var(--text);
+    }
+
+    .resource-detail i {
+        color: var(--primary);
+        flex: 0 0 auto;
+        margin-top: 2px;
+    }
+
+    .resource-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        margin-top: auto;
+        padding: 11px 14px;
+        border-radius: 10px;
+        background: var(--primary);
+        color: white;
+        text-decoration: none;
+        font-size: .87rem;
+        font-weight: 750;
+        transition: filter .2s ease;
+    }
+
+    .resource-action:hover {
+        filter: brightness(.92);
+    }
+
+    .resource-unavailable {
+        width: 100%;
+        margin-top: auto;
+        padding: 11px;
+        text-align: center;
+        border-radius: 10px;
+        background: var(--surface-subtle);
+        color: var(--text-muted);
+        font-size: .82rem;
+    }
+
+    .resources-empty {
+        grid-column: 1 / -1;
+        padding: 45px 20px;
+        text-align: center;
+        border: 1px dashed var(--border);
+        border-radius: 17px;
+        color: var(--text-muted);
+    }
+
+    .resources-empty h3 {
+        color: var(--text);
+        margin: 12px 0 6px;
+    }
+
+    .resources-empty p {
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 600px) {
+        .resources-hero {
+            padding: 22px;
+        }
+
+        .resource-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .resource-card {
+            padding: 19px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .resource-card,
+        .resource-action {
+            transition: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="resources-page">
+
+    <!-- INTRODUCTION -->
+    <section class="resources-hero">
+
+        <div class="resources-hero-icon">
+            <i data-lucide="library"></i>
+        </div>
+
+        <div class="resources-eyebrow">Keep learning</div>
+
+        <h1>Learning Resources</h1>
+
+        <p>
+            Discover books, videos and study materials to support
+            your learning journey. Explore resources related to
+            your topics and learning level.
+        </p>
+
+    </section>
+
+    <!-- SECTION HEADING -->
+    <section class="resources-toolbar">
+        <div>
+            <h2>Recommended resources</h2>
+            <p>Explore materials selected for your learning.</p>
+        </div>
+    </section>
+
+    <!-- RESOURCE CARDS -->
+    <section class="resource-grid">
+
+        {% for resource in resources %}
+
+            <article class="resource-card">
+
+                <div class="resource-card-top">
+
+                    <div class="resource-icon">
+                        {% if resource.resource_type|lower == 'video' %}
+                            <i data-lucide="play-circle"></i>
+                        {% elif resource.resource_type|lower == 'book' %}
+                            <i data-lucide="book-open"></i>
+                        {% else %}
+                            <i data-lucide="file-text"></i>
+                        {% endif %}
+                    </div>
+
+                    <span class="resource-type">
+                        {{ resource.resource_type|upper }}
+                    </span>
+
+                </div>
+
+                <h3>{{ resource.resource_title }}</h3>
+
+                <p class="resource-topic">
+                    <i data-lucide="book-mark"></i>
+                    {{ resource.topic_name }}
+                </p>
+
+                <p class="resource-description">
+                    {{ resource.description or 'Explore this learning resource.' }}
+                </p>
+
+                <div class="resource-details">
+
+                    {% if resource.author %}
+                        <div class="resource-detail">
+                            <i data-lucide="user"></i>
+                            <span>
+                                <strong>Author:</strong>
+                                {{ resource.author }}
+                            </span>
+                        </div>
+                    {% endif %}
+
+                    <div class="resource-detail">
+                        <i data-lucide="signal"></i>
+                        <span>
+                            <strong>Level:</strong>
+                            {{ resource.difficulty }}
+                        </span>
+                    </div>
+
+                </div>
+
+                {% if resource.resource_url %}
+                    <a
+                        href="{{ resource.resource_url }}"
+                        class="resource-action"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Explore Resource
+                        <i data-lucide="external-link"></i>
+                    </a>
+                {% else %}
+                    <div class="resource-unavailable">
+                        Resource link not available
+                    </div>
+                {% endif %}
+
+            </article>
+
+        {% else %}
+
+            <div class="resources-empty">
+                <i data-lucide="library" style="width:36px;height:36px;"></i>
+                <h3>No learning resources yet</h3>
+                <p>
+                    Learning materials will appear here when they
+                    are added to LearnLens.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+</script>
+{% endblock %}

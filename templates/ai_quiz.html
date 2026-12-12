@@ -1,0 +1,818 @@
+
+{% extends "base.html" %}
+
+{% block title %}AI Smart Quiz | LearnLens{% endblock %}
+
+{% block head %}
+<style>
+    .ai-quiz-page {
+        max-width: 900px;
+        margin: 0 auto;
+        display: grid;
+        gap: 23px;
+    }
+
+    .ai-hero {
+        padding: 30px;
+        border: 1px solid var(--border);
+        border-radius: 21px;
+        background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+    }
+
+    .ai-hero-icon {
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        border-radius: 16px;
+        background: var(--surface);
+        color: var(--primary);
+        margin-bottom: 17px;
+    }
+
+    .ai-hero-icon svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .ai-eyebrow {
+        color: var(--primary);
+        font-size: .78rem;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+    }
+
+    .ai-hero h1 {
+        font-size: clamp(1.8rem, 4vw, 2.4rem);
+        margin: 9px 0;
+        letter-spacing: -.8px;
+    }
+
+    .ai-hero p {
+        color: var(--text-muted);
+        line-height: 1.7;
+        margin: 0;
+        max-width: 650px;
+    }
+
+    .generator-card,
+    .question-card {
+        padding: 25px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .section-heading-icon {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: var(--primary-soft);
+        color: var(--primary);
+        flex: 0 0 42px;
+    }
+
+    .section-heading h2 {
+        font-size: 1.12rem;
+        margin: 0 0 4px;
+    }
+
+    .section-heading p {
+        color: var(--text-muted);
+        font-size: .85rem;
+        margin: 0;
+    }
+
+    .ai-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .ai-form-group {
+        display: grid;
+        gap: 8px;
+    }
+
+    .ai-form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .ai-form-group label {
+        font-size: .88rem;
+        font-weight: 700;
+    }
+
+    .ai-form-group input,
+    .ai-form-group select {
+        width: 100%;
+        min-height: 47px;
+        padding: 11px 13px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+    }
+
+    .ai-form-group input:focus,
+    .ai-form-group select:focus {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+
+    .field-hint {
+        color: var(--text-muted);
+        font-size: .77rem;
+    }
+
+    .generate-btn,
+    .submit-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        width: 100%;
+        min-height: 49px;
+        padding: 13px 18px;
+        border: 0;
+        border-radius: 11px;
+        background: var(--primary);
+        color: white;
+        font-size: .94rem;
+        font-weight: 750;
+        cursor: pointer;
+        transition: filter .2s ease;
+    }
+
+    .generate-btn:hover:not(:disabled),
+    .submit-btn:hover:not(:disabled) {
+        filter: brightness(.92);
+    }
+
+    .generate-btn:disabled,
+    .submit-btn:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+    .message {
+        display: none;
+        padding: 13px 15px;
+        border-radius: 11px;
+        margin-top: 17px;
+        font-size: .88rem;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .message.error {
+        display: block;
+        color: #b42318;
+        background: rgba(220, 60, 60, .10);
+        border: 1px solid rgba(220, 60, 60, .22);
+    }
+
+    .message.success {
+        display: block;
+        color: #16845b;
+        background: rgba(22, 132, 91, .10);
+        border: 1px solid rgba(22, 132, 91, .20);
+    }
+
+    .loading {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        padding: 15px;
+        margin-top: 18px;
+        border-radius: 11px;
+        background: var(--primary-soft);
+        color: var(--primary);
+        font-size: .88rem;
+        font-weight: 700;
+    }
+
+    .loading-spinner {
+        width: 19px;
+        height: 19px;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: spin .7s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .question-section {
+        display: none;
+        gap: 18px;
+    }
+
+    .question-section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .question-section-heading h2 {
+        font-size: 1.3rem;
+        margin: 0;
+    }
+
+    .question-count-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 11px;
+        border-radius: 999px;
+        background: var(--primary-soft);
+        color: var(--primary);
+        font-size: .78rem;
+        font-weight: 750;
+    }
+
+    .question-card {
+        margin-bottom: 16px;
+    }
+
+    .question-topic {
+        color: var(--primary);
+        font-size: .78rem;
+        font-weight: 750;
+        margin-bottom: 9px;
+    }
+
+    .question-number {
+        color: var(--text-muted);
+        font-size: .8rem;
+        font-weight: 750;
+        margin-bottom: 12px;
+    }
+
+    .question-text {
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.65;
+        margin-bottom: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .option-list {
+        display: grid;
+        gap: 10px;
+    }
+
+    .option {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        padding: 13px;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        background: var(--surface-subtle);
+        cursor: pointer;
+        line-height: 1.55;
+        transition: border-color .18s ease, background .18s ease;
+    }
+
+    .option:hover {
+        border-color: var(--primary);
+    }
+
+    .option:has(input:checked) {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+    }
+
+    .option input {
+        margin-top: 4px;
+        accent-color: var(--primary);
+        flex: 0 0 auto;
+    }
+
+    .option span {
+        flex: 1;
+        font-size: .9rem;
+        overflow-wrap: anywhere;
+    }
+
+    .submit-area {
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--surface);
+    }
+
+    .submit-note {
+        text-align: center;
+        color: var(--text-muted);
+        margin: 0 0 15px;
+        font-size: .85rem;
+        line-height: 1.5;
+    }
+
+    @media (max-width: 600px) {
+        .ai-hero,
+        .generator-card,
+        .question-card {
+            padding: 19px;
+        }
+
+        .ai-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ai-form-group.full-width {
+            grid-column: auto;
+        }
+
+        .question-section-heading {
+            align-items: flex-start;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .loading-spinner {
+            animation: none;
+        }
+
+        .generate-btn,
+        .submit-btn,
+        .option {
+            transition: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ai-quiz-page">
+
+    <!-- INTRODUCTION -->
+    <section class="ai-hero">
+        <div class="ai-hero-icon">
+            <i data-lucide="sparkles"></i>
+        </div>
+
+        <div class="ai-eyebrow">Powered by Gemini AI</div>
+
+        <h1>AI Smart Quiz</h1>
+
+        <p>
+            Create a personalized practice quiz in seconds.
+            Choose your subject, enter a topic, and let AI
+            generate five questions for you.
+        </p>
+    </section>
+
+    <!-- QUIZ GENERATOR -->
+    <section class="generator-card">
+
+        <div class="section-heading">
+            <div class="section-heading-icon">
+                <i data-lucide="wand-sparkles"></i>
+            </div>
+
+            <div>
+                <h2>Create your quiz</h2>
+                <p>Choose what you want to practise.</p>
+            </div>
+        </div>
+
+        <form id="aiQuizForm">
+
+            <div class="ai-form-grid">
+
+                <div class="ai-form-group">
+                    <label for="subject">Select subject</label>
+
+                    <select id="subject" required>
+                        <option value="">Choose a subject</option>
+                        <option value="Algebra">Algebra</option>
+                        <option value="Geometry">Geometry</option>
+                        <option value="Trigonometry">Trigonometry</option>
+                        <option value="Statistics">Statistics</option>
+                        <option value="Python Basics">Python Basics</option>
+                        <option value="Computer Networks">Computer Networks</option>
+                        <option value="Database Management">Database Management</option>
+                    </select>
+                </div>
+
+                <div class="ai-form-group">
+                    <label for="difficulty">Select difficulty</label>
+
+                    <select id="difficulty" required>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+
+                <div class="ai-form-group full-width">
+                    <label for="topic">Enter topic</label>
+
+                    <input
+                        type="text"
+                        id="topic"
+                        placeholder="Example: Linear Equations"
+                        maxlength="150"
+                        required
+                    >
+
+                    <span class="field-hint">
+                        Enter a specific topic you want to practise.
+                    </span>
+                </div>
+
+                <div class="ai-form-group full-width">
+                    <button
+                        type="submit"
+                        class="generate-btn"
+                        id="generateBtn"
+                    >
+                        <i data-lucide="sparkles"></i>
+                        Generate AI Quiz
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+
+        <div class="loading" id="loadingMessage" role="status" aria-live="polite">
+            <span class="loading-spinner"></span>
+            Generating questions with Gemini AI. Please wait...
+        </div>
+
+        <div class="message" id="messageBox" role="status" aria-live="polite"></div>
+
+    </section>
+
+    <!-- GENERATED QUESTIONS -->
+    <section class="question-section" id="questionSection">
+
+        <div class="question-section-heading">
+            <div>
+                <div class="ai-eyebrow">Your practice session</div>
+                <h2>Your AI-generated questions</h2>
+            </div>
+
+            <span class="question-count-badge">
+                <i data-lucide="list-checks"></i>
+                5 Questions
+            </span>
+        </div>
+
+        <form id="answerForm">
+
+            <div id="questionsContainer"></div>
+
+            <div class="submit-area">
+                <p class="submit-note">
+                    Review your selections and answer all five questions
+                    before submitting.
+                </p>
+
+                <button
+                    type="submit"
+                    class="submit-btn"
+                    id="submitBtn"
+                    disabled
+                >
+                    <i data-lucide="send"></i>
+                    Submit AI Quiz
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+
+    const form = document.getElementById("aiQuizForm");
+    const answerForm = document.getElementById("answerForm");
+
+    const generateBtn = document.getElementById("generateBtn");
+    const submitBtn = document.getElementById("submitBtn");
+
+    const loadingMessage = document.getElementById("loadingMessage");
+    const messageBox = document.getElementById("messageBox");
+
+    const questionSection = document.getElementById("questionSection");
+    const questionsContainer = document.getElementById("questionsContainer");
+
+    let generatedQuestions = [];
+    let isSubmitting = false;
+
+    function showMessage(message, type) {
+        messageBox.textContent = message;
+        messageBox.className = "message " + type;
+        messageBox.style.display = "block";
+    }
+
+    function clearMessage() {
+        messageBox.textContent = "";
+        messageBox.className = "message";
+        messageBox.style.display = "none";
+    }
+
+    // GENERATE AI QUIZ
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        if (isSubmitting) return;
+
+        const subject = document.getElementById("subject").value;
+        const topic = document.getElementById("topic").value.trim();
+        const difficulty = document.getElementById("difficulty").value;
+
+        if (!subject || !topic || !difficulty) {
+            showMessage("Please complete all fields.", "error");
+            return;
+        }
+
+        generateBtn.disabled = true;
+        submitBtn.disabled = true;
+
+        generateBtn.textContent = "Generating...";
+        loadingMessage.style.display = "flex";
+
+        clearMessage();
+        questionSection.style.display = "none";
+        questionsContainer.replaceChildren();
+        generatedQuestions = [];
+
+        try {
+            const response = await fetch("/generate-ai-quiz", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    subject: subject,
+                    topic: topic,
+                    difficulty: difficulty
+                })
+            });
+
+            let data;
+
+            try {
+                data = await response.json();
+            } catch {
+                throw new Error(
+                    `The server returned an unexpected response (${response.status}). Check the Flask terminal.`
+                );
+            }
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Quiz generation failed."
+                );
+            }
+
+            if (
+                !Array.isArray(data.questions) ||
+                data.questions.length !== 5
+            ) {
+                throw new Error(
+                    "The generated quiz did not contain five questions."
+                );
+            }
+
+            generatedQuestions = data.questions;
+            displayQuestions(generatedQuestions);
+
+            questionSection.style.display = "grid";
+            submitBtn.disabled = false;
+
+            showMessage(
+                "Your AI quiz is ready! Answer all five questions.",
+                "success"
+            );
+
+            questionSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        } catch(error) {
+            console.error("AI Quiz Error:", error);
+
+            showMessage(
+                error.message || "Unable to generate quiz.",
+                "error"
+            );
+
+        } finally {
+            loadingMessage.style.display = "none";
+            generateBtn.disabled = false;
+            generateBtn.textContent = "Generate AI Quiz";
+
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        }
+    });
+
+    // DISPLAY GENERATED QUESTIONS
+    function displayQuestions(questions) {
+        questionsContainer.replaceChildren();
+
+        const labels = ["A", "B", "C", "D"];
+
+        questions.forEach(function(question, index) {
+            if (
+                !question.id ||
+                !Array.isArray(question.options) ||
+                question.options.length !== 4 ||
+                typeof question.question !== "string"
+            ) {
+                throw new Error(
+                    "A generated question has invalid data."
+                );
+            }
+
+            const card = document.createElement("article");
+            card.className = "question-card";
+
+            const topicElement = document.createElement("div");
+            topicElement.className = "question-topic";
+            topicElement.textContent = "Topic: " + (question.topic || "Practice");
+
+            const numberElement = document.createElement("div");
+            numberElement.className = "question-number";
+            numberElement.textContent = "QUESTION " + (index + 1);
+
+            const questionElement = document.createElement("p");
+            questionElement.className = "question-text";
+            questionElement.textContent = question.question;
+
+            card.appendChild(topicElement);
+            card.appendChild(numberElement);
+            card.appendChild(questionElement);
+
+            const optionList = document.createElement("div");
+            optionList.className = "option-list";
+
+            question.options.forEach(function(option, optionIndex) {
+                const optionLabel = document.createElement("label");
+                optionLabel.className = "option";
+
+                const radio = document.createElement("input");
+                radio.type = "radio";
+                radio.name = String(question.id);
+                radio.value = labels[optionIndex];
+                radio.required = true;
+
+                const optionText = document.createElement("span");
+                optionText.textContent =
+                    labels[optionIndex] + ". " + option;
+
+                optionLabel.appendChild(radio);
+                optionLabel.appendChild(optionText);
+
+                optionList.appendChild(optionLabel);
+            });
+
+            card.appendChild(optionList);
+            questionsContainer.appendChild(card);
+        });
+
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    }
+
+    // SUBMIT AI QUIZ
+    answerForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        if (isSubmitting) return;
+
+        if (generatedQuestions.length !== 5) {
+            showMessage(
+                "Please generate a quiz first.",
+                "error"
+            );
+            return;
+        }
+
+        const answers = {};
+        let unanswered = 0;
+
+        generatedQuestions.forEach(function(question) {
+            const selected = answerForm.querySelector(
+                'input[name="' + question.id + '"]:checked'
+            );
+
+            if (selected) {
+                answers[String(question.id)] = selected.value;
+            } else {
+                unanswered++;
+            }
+        });
+
+        if (unanswered > 0) {
+            showMessage(
+                "Please answer all five questions before submitting.",
+                "error"
+            );
+            return;
+        }
+
+        isSubmitting = true;
+        submitBtn.disabled = true;
+        generateBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+
+        showMessage(
+            "Submitting your answers. Please wait...",
+            "success"
+        );
+
+        try {
+            const response = await fetch("/submit-ai-quiz", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "text/html, application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    answers: answers
+                })
+            });
+
+            const responseText = await response.text();
+
+            if (!response.ok) {
+                let errorMessage = "Unable to submit your quiz.";
+
+                try {
+                    const errorData = JSON.parse(responseText);
+                    errorMessage = errorData.message || errorMessage;
+                } catch {
+                    errorMessage =
+                        `Server error (${response.status}). Check the Flask terminal for details.`;
+                }
+
+                throw new Error(errorMessage);
+            }
+
+            if (
+                !responseText.toLowerCase().includes("<html") &&
+                !responseText.toLowerCase().includes("<!doctype")
+            ) {
+                throw new Error(
+                    "The server response was not a results page. Please check app.py."
+                );
+            }
+
+            // Display the HTML results page returned by Flask.
+            document.open();
+            document.write(responseText);
+            document.close();
+
+        } catch(error) {
+            console.error("AI Quiz Submission Error:", error);
+
+            showMessage(
+                error.message || "Quiz submission failed.",
+                "error"
+            );
+
+            isSubmitting = false;
+            submitBtn.disabled = false;
+            generateBtn.disabled = false;
+            submitBtn.textContent = "Submit AI Quiz";
+        }
+    });
+</script>
+{% endblock %}

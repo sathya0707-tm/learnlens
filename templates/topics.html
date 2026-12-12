@@ -1,0 +1,365 @@
+
+{% extends "base.html" %}
+
+{% block title %}Choose a Topic | LearnLens{% endblock %}
+
+{% block head %}
+<style>
+    .topics-page {
+        display: grid;
+        gap: 24px;
+    }
+
+    .topics-hero {
+        padding: 30px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+        border: 1px solid var(--border);
+    }
+
+    .topics-hero .eyebrow {
+        color: var(--primary);
+        font-weight: 750;
+        font-size: .78rem;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+    }
+
+    .topics-hero h1 {
+        font-size: clamp(1.8rem, 4vw, 2.5rem);
+        letter-spacing: -1px;
+        margin: 10px 0;
+    }
+
+    .topics-hero p {
+        color: var(--text-muted);
+        line-height: 1.7;
+        max-width: 620px;
+        margin: 0;
+    }
+
+    .topics-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .topics-toolbar h2 {
+        font-size: 1.2rem;
+        margin: 0;
+    }
+
+    .topics-toolbar p {
+        color: var(--text-muted);
+        margin: 5px 0 0;
+        font-size: .9rem;
+    }
+
+    .topic-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 18px;
+    }
+
+    .topic-card {
+        display: flex;
+        flex-direction: column;
+        gap: 17px;
+        padding: 23px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+        transition: transform .2s ease, border-color .2s ease;
+        min-width: 0;
+    }
+
+    .topic-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--primary);
+    }
+
+    .topic-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .topic-icon {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        background: var(--primary-soft);
+        color: var(--primary);
+        flex: 0 0 46px;
+    }
+
+    .topic-number {
+        font-size: .75rem;
+        color: var(--text-muted);
+        font-weight: 650;
+    }
+
+    .topic-card h3 {
+        font-size: 1.12rem;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    .topic-count {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--text-muted);
+        font-size: .85rem;
+        margin: 0;
+    }
+
+    .difficulty-label {
+        font-size: .78rem;
+        color: var(--text-muted);
+        font-weight: 700;
+        margin-bottom: -8px;
+    }
+
+    .difficulty-buttons {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: auto;
+    }
+
+    .difficulty-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 10px 5px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        text-decoration: none;
+        color: var(--text);
+        background: var(--surface-subtle);
+        font-size: .8rem;
+        font-weight: 700;
+        transition: .2s ease;
+    }
+
+    .difficulty-button:hover {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: white;
+    }
+
+    .difficulty-button.easy:hover {
+        background: #16845b;
+        border-color: #16845b;
+    }
+
+    .difficulty-button.medium:hover {
+        background: #b7791f;
+        border-color: #b7791f;
+    }
+
+    .difficulty-button.hard:hover {
+        background: #c04b4b;
+        border-color: #c04b4b;
+    }
+
+    .no-questions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-muted);
+        font-size: .85rem;
+        padding: 12px;
+        border-radius: 10px;
+        background: var(--surface-subtle);
+        margin-top: auto;
+    }
+
+    .topics-empty {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 45px 20px;
+        border: 1px dashed var(--border);
+        border-radius: 16px;
+        color: var(--text-muted);
+    }
+
+    .topics-empty h3 {
+        color: var(--text);
+        margin: 12px 0 6px;
+    }
+
+    .topics-empty p {
+        margin: 0;
+    }
+
+    @media (max-width: 600px) {
+        .topics-hero {
+            padding: 22px;
+        }
+
+        .topic-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .topic-card {
+            padding: 19px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .topic-card,
+        .difficulty-button {
+            transition: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block page_class %}topics-page-container{% endblock %}
+
+{% block content %}
+<div class="topics-page">
+
+    <!-- PAGE INTRODUCTION -->
+    <section class="topics-hero">
+        <div class="eyebrow">Your learning space</div>
+        <h1>Choose your next topic</h1>
+        <p>
+            Build your understanding one topic at a time.
+            Choose a subject and select a difficulty level
+            that suits your practice.
+        </p>
+    </section>
+
+    <!-- TOPIC HEADER -->
+    <section class="topics-toolbar">
+        <div>
+            <h2>Available topics</h2>
+            <p>Select a topic to explore its quizzes.</p>
+        </div>
+
+        <a href="{{ url_for('ai_quiz_page') }}" class="btn btn-secondary">
+            <i data-lucide="sparkles"></i>
+            Try AI Smart Quiz
+        </a>
+    </section>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash-message">
+                    <i data-lucide="info"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- TOPIC CARDS -->
+    <section class="topic-grid">
+
+        {% for topic in topics %}
+            <article class="topic-card">
+
+                <div class="topic-card-top">
+                    <div class="topic-icon">
+                        <i data-lucide="book-open"></i>
+                    </div>
+
+                    <span class="topic-number">
+                        TOPIC {{ loop.index }}
+                    </span>
+                </div>
+
+                <h3>{{ topic.topic_name }}</h3>
+
+                <p class="topic-count">
+                    <i data-lucide="clipboard-list"></i>
+
+                    {{ topic.question_count }}
+                    questions available
+                </p>
+
+                {% if topic.question_count > 0 %}
+
+                    <div class="difficulty-label">
+                        Choose difficulty
+                    </div>
+
+                    <div class="difficulty-buttons">
+
+                        <a
+                            class="difficulty-button easy"
+                            href="{{ url_for(
+                                'quiz',
+                                topic_id=topic.topic_id,
+                                difficulty='Easy'
+                            ) }}">
+                            Easy
+                        </a>
+
+                        <a
+                            class="difficulty-button medium"
+                            href="{{ url_for(
+                                'quiz',
+                                topic_id=topic.topic_id,
+                                difficulty='Medium'
+                            ) }}">
+                            Medium
+                        </a>
+
+                        <a
+                            class="difficulty-button hard"
+                            href="{{ url_for(
+                                'quiz',
+                                topic_id=topic.topic_id,
+                                difficulty='Hard'
+                            ) }}">
+                            Hard
+                        </a>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="no-questions">
+                        <i data-lucide="clock"></i>
+                        Questions coming soon!
+                    </div>
+
+                {% endif %}
+
+            </article>
+
+        {% else %}
+
+            <div class="topics-empty">
+                <i data-lucide="book-x" style="width:34px;height:34px;"></i>
+                <h3>No topics available yet</h3>
+                <p>Topics will appear here when they are added.</p>
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+</script>
+{% endblock %}

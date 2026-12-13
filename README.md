@@ -2,9 +2,6 @@
 
 An AI-powered student learning and performance tracking platform.
 
-## 🌐 Live Demo
-
-**Visit LearnLens:** https://learnlens-qdol.onrender.com/login
 
 ## 🛠️ Tech Stack
 
